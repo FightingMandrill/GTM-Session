@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTM for Founders</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0a0a0a;
+    color: #fff;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .deck { width: 100%; height: 100vh; position: relative; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 110px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .slide.active { opacity: 1; pointer-events: all; }
+
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+
+  /* Theme accent stripes + backgrounds */
+  .theme-title   { background: #0a0a0a; }
+  .theme-title::before   { background: linear-gradient(90deg, #635BFF, #00D4FF); }
+
+  .theme-purple  { background: #0a0a0a; }
+  .theme-purple::before  { background: linear-gradient(90deg, #635BFF, #00D4FF); }
+
+  .theme-red     { background: #0f0a0a; }
+  .theme-red::before     { background: linear-gradient(90deg, #FF6B6B, #FF8E53); }
+
+  .theme-teal    { background: #0a0f0f; }
+  .theme-teal::before    { background: linear-gradient(90deg, #00D4FF, #635BFF); }
+
+  .theme-violet  { background: #0f0a0f; }
+  .theme-violet::before  { background: linear-gradient(90deg, #A78BFA, #635BFF); }
+
+  .theme-green   { background: #0a0f0a; }
+  .theme-green::before   { background: linear-gradient(90deg, #34D399, #059669); }
+
+  .theme-grey    { background: #0a0a0a; }
+  .theme-grey::before    { background: #1f1f1f; }
+
+  /* Typography */
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #635BFF;
+    margin-bottom: 24px;
+  }
+  .eyebrow.red    { color: #FF6B6B; }
+  .eyebrow.teal   { color: #00D4FF; }
+  .eyebrow.green  { color: #34D399; }
+  .eyebrow.violet { color: #A78BFA; }
+  .eyebrow.grey   { color: #555; }
+
+  h1 {
+    font-size: 68px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+
+  h2 {
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 36px;
+    max-width: 900px;
+  }
+
+  .subtitle {
+    font-size: 21px;
+    color: #888;
+    line-height: 1.5;
+    max-width: 640px;
+  }
+
+  .kicker {
+    font-size: 18px;
+    color: #777;
+    margin-bottom: 24px;
+    max-width: 700px;
+  }
+
+  /* Stat blocks (title slide) */
+  .stats { display: flex; gap: 60px; margin-top: 48px; }
+  .stat-block .number {
+    font-size: 56px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: #635BFF;
+    line-height: 1;
+  }
+  .stat-block .label {
+    font-size: 14px;
+    color: #666;
+    margin-top: 8px;
+    line-height: 1.4;
+    max-width: 160px;
+  }
+
+  /* Point list (dot + text) */
+  .point-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .point-item { display: flex; gap: 16px; align-items: flex-start; }
+  .point-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #635BFF;
+    flex-shrink: 0;
+    margin-top: 10px;
+  }
+  .point-text { font-size: 24px; color: #ddd; line-height: 1.4; }
+  .point-text strong { color: #fff; }
+
+  /* Stage list (numbered circles) */
+  .stages { display: flex; flex-direction: column; gap: 18px; margin-top: 8px; }
+  .stage { display: flex; align-items: flex-start; gap: 18px; }
+  .stage-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700;
+    color: #635BFF;
+    flex-shrink: 0;
+  }
+  .stage-title { font-size: 25px; font-weight: 600; color: #fff; line-height: 1.3; padding-top: 4px; }
+
+  /* Big quote / punchline */
+  .big-quote {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #fff;
+    border-left: 3px solid #635BFF;
+    padding-left: 28px;
+    margin-top: 36px;
+    max-width: 760px;
+  }
+
+  /* Example slides */
+  .example-eyebrow {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #555;
+  }
+  .example-word {
+    font-size: 96px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: #fff;
+    margin-top: 16px;
+  }
+  .example-sub {
+    font-size: 18px;
+    color: #555;
+    margin-top: 20px;
+    max-width: 560px;
+  }
+
+  /* Two-column example layout (e.g. word + math table) */
+  .example-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 70px;
+    align-items: center;
+  }
+  .example-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .example-table tr td {
+    padding: 11px 0;
+    font-size: 18px;
+    color: #aaa;
+    border-bottom: 1px solid #1c1c1c;
+  }
+  .example-table tr td:last-child {
+    text-align: right;
+    color: #fff;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .example-table tr.empty-row td {
+    border-bottom: none;
+    padding: 4px 0;
+  }
+  .example-table tr.bold-row td {
+    color: #fff;
+    font-weight: 700;
+  }
+  .example-table tr.bold-row td:last-child {
+    color: #00D4FF;
+    font-weight: 700;
+  }
+
+  /* Nav */
+  .nav {
+    position: fixed;
+    bottom: 36px;
+    right: 48px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 200;
+  }
+  .nav-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    color: #888;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: #252525; color: #fff; }
+  .slide-counter { font-size: 13px; color: #444; font-weight: 500; min-width: 44px; text-align: center; }
+
+  .section-label {
+    position: fixed;
+    bottom: 36px;
+    left: 48px;
+    font-size: 12px;
+    color: #444;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    z-index: 200;
+  }
+
+  /* Speaker notes panel */
+  .notes-panel {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: #111;
+    border-top: 1px solid #2a2a2a;
+    padding: 28px 110px;
+    max-height: 42vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.25s ease;
+    z-index: 150;
+  }
+  .notes-panel.open { transform: translateY(0); }
+  .notes-panel .notes-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #635BFF;
+    margin-bottom: 14px;
+  }
+  .notes-panel p {
+    font-size: 16px;
+    color: #bbb;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    max-width: 900px;
+  }
+  .notes-toggle {
+    position: fixed;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    color: #444;
+    z-index: 200;
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+  <!-- TITLE -->
+  <div class="slide theme-title active" data-label="Title">
+    <h1>Go-to-Market <br>for Founders and Builders</h1>
+    <p class="subtitle">Eight ideas to trigger your own thinking on GTM. <br>No tactics, tips, tricks</p>
+    <div class="stats">
+      <div class="stat-block"><div class="number">8</div><div class="label">Ideas, not eighty</div></div>
+      <div class="stat-block"><div class="number">10</div><div class="label">Customers to sit with, this month</div></div>
+    </div>
+    <div class="notes" hidden>
+      <p>Welcome — quick framing before we start. This isn't a 90-slide GTM masterclass. It's nine ideas, each one meant to trigger your own thinking, so you can go dig into whichever one matters most for your specific business after this is over.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 1: COLD OPEN -->
+  <div class="slide theme-purple" data-label="Cold Open">
+    <h2>&ldquo;Do things that don&rsquo;t scale&rdquo; &mdash; and why it doesn&rsquo;t help</h2>
+    <div class="point-list">
+      <div class="point-item"><div class="point-dot"></div><div class="point-text">The most repeated advice in the room</div></div>
+      <div class="point-item"><div class="point-dot"></div><div class="point-text">Examples that don&rsquo;t fit <strong>YOUR</strong> business</div></div>
+      <div class="point-item"><div class="point-dot"></div><div class="point-text">Everything you do is a "GTM" activity</div></div>
+      <div class="point-item"><div class="point-dot"></div><div class="point-text">Don't worry about "scaling", first do the things. "Manual" will teach you what works</div></div>
+    </div>
+    <div class="big-quote">GTM = decisions you&rsquo;re already making</div>
+    <div class="notes" hidden>
+      <p>&ldquo;Do things that don&rsquo;t scale&rdquo; is probably the most repeated piece of startup advice in this room, and almost nobody who repeats it explains what it actually means for you, specifically.</p>
+      <p>The standard examples &mdash; founders coding integrations by hand, photographing properties themselves, recruiting users from a sorority chapter &mdash; aren&rsquo;t replicable for most businesses here, because your product, your customer, and your distribution are all different.</p>
+      <p>The lesson underneath the cliché isn&rsquo;t &ldquo;do something quirky and unscalable.&rdquo; It&rsquo;s that nothing about your business takes off by itself &mdash; you have to manually, personally make it move, especially in the earliest days.</p>
+      <p>That single idea is the foundation for everything else in this talk: GTM isn&rsquo;t a department you hire later, it&rsquo;s a set of decisions you&rsquo;re already making right now, whether you&rsquo;ve named them or not.</p>
+    </div>
+  </div>
+
+  <!-- Example -->
+  <div class="slide theme-grey" data-label="Cold Open · Example">
+    <div class="example-word">Example</div>
+    <div class="example-eyebrow">Watch your users work.</div>
+    <div class="example-eyebrow">Ask every churned user what happened.</div>
+    
+
+  </div>
+
+  <!-- SECTION 2: EMOTIONAL TERRAIN -->
+  <div class="slide theme-red" data-label="The Emotional Terrain">
+    <h2>Big company &ldquo;vibes,&rdquo; with a startup budget</h2>
+    <div class="point-list">
+      <div class="point-item"><div class="point-dot" style="background:#FF6B6B;"></div><div class="point-text">The permanent inferiority complex</div></div>
+      <div class="point-item"><div class="point-dot" style="background:#FF6B6B;"></div><div class="point-text">&ldquo;Vibes&rdquo; &ne; a better product</div></div>
+      <div class="point-item"><div class="point-dot" style="background:#FF6B6B;"></div><div class="point-text">Don&rsquo;t compete on their terms</div></div>
+      <div class="point-item"><div class="point-dot" style="background:#FF6B6B;"></div><div class="point-text">What you're really fighting for is trust.</div></div>
+    </div>
+        <div class="big-quote">How can you "engineer" trust"?</div>
+
+    <div class="notes" hidden>
+      <p>Every early-stage company lives with a kind of permanent inferiority complex &mdash; you&rsquo;re constantly measured against older, better-funded competitors who project &ldquo;big company vibes&rdquo; through polish and scale, regardless of whether their product is actually better.</p>
+      <p>Your prospects will hold this against you, consciously or not. A slicker website or a longer logo wall reads as credibility, even when it isn&rsquo;t earned.</p>
+      <p>The instinct to compete on those exact terms &mdash; more pages, more features, more polish &mdash; is usually a losing game, because you&rsquo;re optimizing for a resource you don&rsquo;t have.</p>
+    </div>
+  </div>
+
+  <div class="slide theme-red" data-label="The Emotional Terrain">
+    <h2>Big company &ldquo;vibes,&rdquo; startup budget</h2>
+    <div class="point-list">
+      <div class="point-item"><div class="point-dot" style="background:#FF6B6B;"></div><div class="point-text">Invest where it matters, hack the result, don't chase the budget</div></div>
+      <div class="point-item"><div class="point-dot" style="background:#FF6B6B;"></div><div class="point-text">Then, do what they structurally can&rsquo;t</div></div>
+    </div>
+    <div class="big-quote" style="border-color:#FF6B6B;">Advantage = hard to replicate</div>
+    <div class="notes" hidden>
+      <p>The reframe: treat that perceived gap as a growth lever, not a source of shame. Borrow the appearance of polish cheaply and selectively where it actually matters to a buyer.</p>
+      <p>At the same time, do the high-touch, high-warmth things no &ldquo;big company&rdquo; has the structure or incentive to do at all &mdash; white-glove attention for every customer, visible and opinionated humans on your team, personal gestures that don&rsquo;t scale.</p>
+      <p>These work as advantages precisely because they&rsquo;re hard for an incumbent to replicate at their size, not because they&rsquo;re merely charming.</p>
+    </div>
+  </div>
+
+  <div class="slide theme-grey" data-label="The Emotional Terrain · Example">
+    <div class="example-word">Example</div>
+    <div class="example-eyebrow">The most technically proficient people in the org were customer success</div>
+
+  </div>
+
+  <!-- SECTION 3+4: REALITY CHECK + Tribe (combined) -->
+  <div class="slide theme-teal" data-label="The Reality Check">
+    <h2>Do you even have something to sell?</h2>
+    <div class="point-list">
+      <div class="point-item"><div class="point-dot" style="background:#00D4FF;"></div><div class="point-text">This whole talk assumes PMF</div></div>
+      <div class="point-item"><div class="point-dot" style="background:#00D4FF;"></div><div class="point-text">Signups, visitors &rarr; not proof</div></div>
+      <div class="point-item"><div class="point-dot" style="background:#00D4FF;"></div><div class="point-text">Free &ne; wanted</div></div>
+    </div>
+    <div class="notes" hidden>
+      <p>Every framework in this talk assumes you have a product that real people genuinely want. If that&rsquo;s not true yet, none of this should be your priority right now &mdash; fix that first.</p>
+      <p>The way most founders try to validate this is wrong: registered users, website visitors, and free-tier sign-ups all feel like progress, but none of them prove anyone actually values what you built.</p>
+      <p>Offering something for free and watching people use it tells you almost nothing about whether they&rsquo;d ever pay for it.</p>
+    </div>
+  </div>
+
+  <div class="slide theme-teal" data-label="The Reality Check">
+    <h2>Do you even have something to sell?</h2>
+    <div class="point-list">
+      <div class="point-item"><div class="point-dot" style="background:#00D4FF;"></div><div class="point-text">The real test: retention</div></div>
+      <div class="point-item"><div class="point-dot" style="background:#00D4FF;"></div><div class="point-text">Find <strong>YOUR</strong> tribe</div></div>
+    </div>
+    <div class="big-quote" style="border-color:#00D4FF;">Have you found your tribe?</div>
+    <div class="notes" hidden>
+      <p>The real test is retention &mdash; are the same people coming back and using the thing again, at whatever frequency makes sense for your category, without you dragging them back?</p>
+      <p>That frequency is different for every business: it might be daily for a consumer app, a recurring monthly task for a B2B tool, or even seasonal for something tied to an annual event. Find the rhythm that matches how your product creates value, and watch whether it holds.</p>
+      <p>The single most honest signal of all is willingness to pay. If people won&rsquo;t pay, or stop paying quickly, that tells you more than any survey or pile of sign-ups ever will.</p>
+    </div>
+  </div>
+
+  <div class="slide theme-purple" data-label="The Tribe">
+    <h2>&ldquo;Everybody&rdquo; is not a market</h2>
+    <div class="point-list">
+      <div class="point-item"><div class="point-dot"></div><div class="point-text">Broad for investors, useless for selling</div></div>
+      <div class="point-item"><div class="point-dot"></div><div class="point-text">Find the <strong>ONE</strong> combo that resonates</div></div>
+    </div>
+    <div class="big-quote">This is your Tribe</div>
+    <div class="notes" hidden>
+      <p>It&rsquo;s tempting to describe your market as broadly as possible, especially while fundraising &mdash; you need that big number. But the moment you actually try to sell, &ldquo;everybody&rdquo; becomes nobody, because no single message or pitch works for every possible buyer at once.</p>
+      <p>Even a simple, narrow product usually solves several different combinations of problem and use case across different types of customers. Your job early on is to find the one combination that resonates so strongly people line up for it, not to serve all of them at once.</p>
+      <p>This narrow slice is your beachhead &mdash; the specific group whose problem you solve so well that adopting your product barely feels like a risk to them, even though buying anything new always carries some leap of faith.</p>
+    </div>
+  </div>
+
+  <div class="slide theme-purple" data-label="The Tribe">
+    <h2>&ldquo;Everybody&rdquo; is not a market</h2>
+    <div class="point-list">
+      <div class="point-item"><div class="point-dot"></div><div class="point-text">Easiest customers first, not prestigious</div></div>
+      <div class="point-item"><div class="point-dot"></div><div class="point-text">Believers, not just buyers</div></div>
+      <div class="point-item"><div class="point-dot"></div><div class="point-text">Win this. Then expand.</div></div>
+    </div>
+    <div class="notes" hidden>
+      <p>Beyond being narrow, your first customers should also be your easiest &mdash; the people with the fastest, least bureaucratic path to &ldquo;yes,&rdquo; not the most prestigious logo you can chase for a case study.</p>
+      <p>The best early customers don&rsquo;t feel like customers on paper, they feel like co-founders in spirit &mdash; believers who buy into what you&rsquo;re building with the same conviction you have.</p>
+      <p>Winning that beachhead convincingly is what eventually earns you the right to expand toward the much bigger market you described to investors.</p>
+    </div>
+  </div>
+
+  <div class="slide theme-grey" data-label="Reality Check &amp; Tribe · Example">
+    <div class="example-word">Example</div>
+    <div class="example-eyebrow">At Cashflo, we built for CFOs who hated the status quo <br> AND wanted to change the status quo<br>AND had the power and energy to change it.<br><br></div>
+    <div class="example-eyebrow">Then we built for CFOs who hated the status quo, but hadn't the will to change it.</div>
+
+  </div>
+
+  <!-- SECTION 5: THREE QUESTIONS -->
+  <div class="slide theme-violet" data-label="Three Questions">
+    <h2>Three questions that decide everything</h2>
+    <div class="stages">
+      <div class="stage"><div class="stage-num">1</div><div class="stage-title">Why pay for THIS category at all?</div></div>
+      <div class="stage"><div class="stage-num">2</div><div class="stage-title">Why pay YOU, specifically?</div></div>
+    </div>
+    <div class="notes" hidden>
+      <p>Before you spend on growth, answer three uncomfortable questions honestly. Skipping them doesn&rsquo;t make them go away, it just means you find out the hard way later.</p>
+      <p>First: why should anyone in your target category pay for any solution at all, instead of living with the problem or solving it with a spreadsheet, an intern, or a general-purpose AI tool? If you can&rsquo;t answer that, your category itself may not have a right to exist yet.</p>
+      <p>Second: why should they pay you specifically, and not a competitor or an in-house alternative? The honest answer almost never has anything to do with your mission, your costs, or how revolutionary you think your idea is.</p>
+    </div>
+  </div>
+
+  <div class="slide theme-violet" data-label="Three Questions">
+    <h2>Three questions that decide everything</h2>
+    <div class="stages">
+      <div class="stage"><div class="stage-num">3</div><div class="stage-title">What&rsquo;s the unit of value?</div></div>
+    </div>
+    <div class="point-list" style="margin-top: 28px;">
+      <div class="point-item"><div class="point-dot" style="background:#A78BFA;"></div><div class="point-text">A non-paying user &rarr; a signal</div></div>
+      <div class="point-item"><div class="point-dot" style="background:#A78BFA;"></div><div class="point-text">!!These questions are never "answered"</div></div>
+    </div>
+    <div class="notes" hidden>
+      <p>Third: what is the actual unit of value your customer experiences &mdash; time saved, errors avoided, revenue generated, meetings booked &mdash; and how do you make that unit obvious to them? It&rsquo;s almost never simply &ldquo;revenue,&rdquo; even when revenue is the eventual outcome.</p>
+      <p>A useful gut-check that ties back to the reality-check section: if you can&rsquo;t get someone to pay for it today, willingly, that&rsquo;s a real signal. A non-paying user has told you something, just not the thing you wanted to hear.</p>
+      <p>These questions don&rsquo;t have one clean answer &mdash; they unfold into more questions the deeper you go. Expect that, and keep digging anyway.</p>
+    </div>
+  </div>
+
+  <div class="slide theme-grey" data-label="Three Questions · Example">
+    <div class="example-word">Example</div>
+        <div class="example-eyebrow">AI Testing App</div>
+  </div>
+
+  <!-- SECTION 6: OPERATING SYSTEM -->
+  <div class="slide theme-teal" data-label="The Operating System">
+    <h2>The simplest GTM system, built from zero</h2>
+    <div class="stages">
+      <div class="stage"><div class="stage-num">1</div><div class="stage-title">Define your acquisition path</div></div>
+      <div class="stage"><div class="stage-num">2</div><div class="stage-title">Know your real unit economics</div></div>
+    </div>
+    <div class="notes" hidden>
+      <p>When there&rsquo;s no GTM structure at all, you don&rsquo;t need a department, you need three decisions made in order &mdash; and you can make all three this week.</p>
+      <p>First, define your acquisition path end to end: how someone first hears about you, what happens on the first real conversation or demo, how you price and negotiate, and how money actually changes hands. The faster this path is clear, the faster you actually get paid.</p>
+      <p>Second, get honest about your basic unit economics: what a customer is realistically worth, what you can afford to spend to acquire one, and your true close rate. Multiply what you can spend by your close rate and you know what you can afford to spend just to get one meeting into your pipeline.</p>
+    </div>
+  </div>
+
+  <div class="slide theme-teal" data-label="The Operating System">
+    <h2>The simplest GTM system, built from zero</h2>
+    <div class="stages">
+      <div class="stage"><div class="stage-num">3</div><div class="stage-title">Two channels: fast-burn + slow-burn</div></div>
+    </div>
+    <div class="point-list" style="margin-top: 28px;">
+      <div class="point-item"><div class="point-dot" style="background:#00D4FF;"></div><div class="point-text">A "launch" is a forcing function</div></div>
+      <div class="point-item"><div class="point-dot" style="background:#00D4FF;"></div><div class="point-text">Everything else can wait</div></div>
+    </div>
+    <div class="notes" hidden>
+      <p>Third, pick exactly two channels and ignore everything else for now: one &ldquo;fast-burning&rdquo; channel that gets you in front of buyers immediately even if it doesn&rsquo;t scale, and one &ldquo;slow-burning&rdquo; channel &mdash; content, community, or brand &mdash; that compounds slowly into cheaper pipeline over time.</p>
+      <p>One reframe worth holding onto: a &ldquo;launch&rdquo; isn&rsquo;t a single big moment you build toward once. It&rsquo;s a tactic you can reuse &mdash; a quiet release to a small private list, a relevant online community, a request-access drop, or simply relaunching the same thing with a new angle.</p>
+      <p>Everything past this point &mdash; formal lead scoring, attribution models, dedicated GTM tooling &mdash; can wait until you have the headcount to use it properly.</p>
+    </div>
+  </div>
+
+  <div class="slide theme-grey" data-label="The Operating System · Example">
+    <div class="example-two-col">
+      <div>
+        <div class="example-eyebrow">Example</div>
+        <div class="example-word">Example</div>
+      </div>
+      <table class="example-table">
+        <tr><td>People prospected</td><td>8</td></tr>
+        <tr><td>Pitched</td><td>5</td></tr>
+        <tr><td>Closed</td><td>1</td></tr>
+        <tr class="bold-row"><td>Win Rate</td><td>20%</td></tr>
+        <tr class="empty-row"><td>&nbsp;</td><td></td></tr>
+        <tr><td>Annualized revenue from 1 customer</td><td>$1000</td></tr>
+        <tr><td>3 year LTV</td><td>$3000</td></tr>
+        <tr class="bold-row"><td>Target CaC @ 5:1 LTV : CaC</td><td>$600</td></tr>
+        <tr class="empty-row"><td>&nbsp;</td><td></td></tr>
+        <tr class="bold-row"><td>Cost of a &ldquo;pitch&rdquo; (600 / 5)</td><td>$120</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 7: CASE STUDY -->
+  <div class="slide theme-green" data-label="Case Study">
+    <h2>The channel mistake almost everyone makes</h2>
+    <div class="point-list">
+      <div class="point-item"><div class="point-dot" style="background:#34D399;"></div><div class="point-text">Volume before the message works</div></div>
+      <div class="point-item"><div class="point-dot" style="background:#34D399;"></div><div class="point-text">The real metric: Response Rate</div></div>
+      <div class="point-item"><div class="point-dot" style="background:#34D399;"></div><div class="point-text">Small batch &rarr; easier to control</div></div>
+    </div>
+    <div class="notes" hidden>
+      <p>The most common mistake inside a &ldquo;fast-burning&rdquo; channel like outbound is chasing volume before you&rsquo;ve proven the message works &mdash; obsessing over how many messages you can send before you&rsquo;ve nailed what actually makes people respond.</p>
+      <p>The number that matters early on isn&rsquo;t volume, it&rsquo;s response rate: what percentage of people respond to your outreach in any way, because that&rsquo;s the only honest signal your message is landing.</p>
+      <p>It&rsquo;s also simply easier to get a high response rate at small batch sizes than at scale &mdash; the things that hurt response rates, like generic messaging or poor targeting, are far easier to control when you&rsquo;re sending dozens of messages instead of thousands.</p>
+    </div>
+  </div>
+
+  <div class="slide theme-green" data-label="Case Study">
+    <h2>The channel mistake almost everyone makes</h2>
+    <div class="point-list">
+      <div class="point-item"><div class="point-dot" style="background:#34D399;"></div><div class="point-text">Start high &mdash; decay still compounds well</div></div>
+      <div class="point-item"><div class="point-dot" style="background:#34D399;"></div><div class="point-text">Prove it small. Then scale.</div></div>
+    </div>
+    <div class="big-quote" style="border-color:#34D399;">Scaling hope &ne; scaling strategy</div>
+    <div class="notes" hidden>
+      <p>The math rewards discipline here: even if your response rate drops by half once you scale up &mdash; and it usually will &mdash; starting from a higher baseline compounds. Doubling your starting response rate can double or triple your eventual pipeline at the same volume.</p>
+      <p>The discipline is the same in any channel: prove a small batch works, understand exactly why it works, and only then pull the lever that scales it.</p>
+      <p>Pulling the scale lever on an unproven message isn&rsquo;t a growth strategy, it&rsquo;s hope wearing a strategy&rsquo;s clothes.</p>
+    </div>
+  </div>
+
+  <div class="slide theme-grey" data-label="Case Study · Example">
+    <div class="example-word">Example</div>
+        <div class="example-eyebrow">Developer Tool LinkedIn Outbound</div>
+                <div class="example-eyebrow">First 3 months - 20% response rate</div>
+        <div class="example-eyebrow">Next 6 months - 30% response rate</div>
+        <div class="example-eyebrow">Next 3 months - 50% response rate</div>
+        <div class="example-eyebrow">Scaled - 20% response rate</div>
+              </div>
+
+  <!-- SECTION 8: FIRST GTM HIRE -->
+  <div class="slide theme-violet" data-label="The First GTM Hire">
+    <h2>The first GTM hire most founders get wrong</h2>
+    <div class="point-list">
+      <div class="point-item"><div class="point-dot" style="background:#A78BFA;"></div><div class="point-text">Founders <strong>ARE</strong> the GTM motion, early</div></div>
+      <div class="point-item"><div class="point-dot" style="background:#A78BFA;"></div><div class="point-text">More reps &ne; more revenue</div></div>
+      <div class="point-item"><div class="point-dot" style="background:#A78BFA;"></div><div class="point-text">Coverage without infrastructure and knowledge &rarr; collapsing close rate</div></div>
+    </div>
+    <div class="notes" hidden>
+      <p>In the earliest stage, founders are the entire GTM motion &mdash; they&rsquo;re doing the selling, because nobody else has the product knowledge, the authority to bend pricing or roadmap on the spot, or the freedom to pitch the same product five different ways depending on the buyer.</p>
+      <p>The instinct once you raise money and need to &ldquo;scale&rdquo; GTM is to add headcount that adds coverage &mdash; more reps, more calls. But coverage without the tools to close deals usually means your close rate quietly collapses as volume goes up.</p>
+      <p>More feet on the street isn&rsquo;t the same as more revenue, and it&rsquo;s one of the most expensive lessons a growing team learns.</p>
+    </div>
+  </div>
+
+  <div class="slide theme-violet" data-label="The First GTM Hire">
+    <h2>The first GTM hire most founders get wrong</h2>
+    <div class="point-list">
+      <div class="point-item"><div class="point-dot" style="background:#A78BFA;"></div><div class="point-text">Turn tribal knowledge into a system</div></div>
+      <div class="point-item"><div class="point-dot" style="background:#A78BFA;"></div><div class="point-text">Hire PMM before more sales reps</div></div>
+    </div>
+    <div class="big-quote" style="border-color:#A78BFA;">Signal: sales stops needing founders</div>
+    <div class="notes" hidden>
+      <p>What&rsquo;s actually missing at that point usually isn&rsquo;t more selling capacity &mdash; it&rsquo;s someone whose job is to take everything that lived only in the founders&rsquo; heads (the pitch, the objection handling, the instincts about who to target) and turn it into something repeatable other people can use.</p>
+      <p>That&rsquo;s a product marketing function, and it&rsquo;s worth bringing in &mdash; full-time, as a carved-out role, or even as a sharp advisor &mdash; before a wave of sales headcount, not after.</p>
+      <p>You&rsquo;ll know it&rsquo;s working the day your sales team stops asking the founders to jump on calls &ldquo;because they can&rsquo;t pitch it as well.&rdquo; That&rsquo;s the signal the tribal knowledge has actually transferred.</p>
+    </div>
+  </div>
+
+  <div class="slide theme-grey" data-label="The First GTM Hire · Example">
+    <div class="example-word">Example</div>
+        <div class="example-eyebrow">Cashflo.io - close rate dropped from ~90% to 9% in 2 quarters.</div>
+
+  </div>
+
+  <!-- SECTION 9: CLOSE -->
+  <div class="slide theme-purple" data-label="Close">
+    <h2>GTM is a decision you&rsquo;re already making</h2>
+    <div class="point-list">
+      <div class="point-item"><div class="point-dot"></div><div class="point-text">Get specific. Get honest. Get close.</div></div>
+      <div class="point-item"><div class="point-dot"></div><div class="point-text">This month: sit with <strong>TEN</strong> customers</div></div>
+    </div>
+    <div class="big-quote">Say nothing. Watch where they get stuck.</div>
+    <div class="notes" hidden>
+      <p>GTM isn&rsquo;t a department, a hire, or a slide you build later &mdash; it&rsquo;s the set of decisions about who you&rsquo;re talking to, why they should care, and how they&rsquo;ll find out, that you&rsquo;re making right now, by default, whether deliberate or not.</p>
+      <p>Everything in this talk was really one idea wearing different costumes: get specific, get honest about whether anyone actually wants this, and get close enough to your first customers that you can&rsquo;t help but learn the truth.</p>
+      <p>So here&rsquo;s the one concrete thing to do this month, regardless of stage: go sit beside ten of your actual or prospective customers while they try to use what you&rsquo;ve built. Say almost nothing. Watch where they get stuck.</p>
+      <p>You&rsquo;ll learn more in those ten sessions than in another quarter of frameworks, decks, or talks like this one.</p>
+    </div>
+  </div>
+
+  <div class="slide theme-grey" data-label="Close · Example">
+    <div class="example-eyebrow">Example</div>
+    <div class="example-word">Example</div>
+  </div>
+
+  <!-- SECTION 10: TAKE-HOME TASKS -->
+  <div class="slide theme-green" data-label="Your Next Few Hours">
+    <h2>Your next few hours</h2>
+    <div class="stages">
+      <div class="stage"><div class="stage-num">1</div><div class="stage-title">Define your Tribe</div></div>
+      <div class="stage"><div class="stage-num">2</div><div class="stage-title">Answer the three questions, in writing</div></div>
+      <div class="stage"><div class="stage-num">3</div><div class="stage-title">Build your operating system &mdash; real numbers</div></div>
+      <div class="stage"><div class="stage-num">4</div><div class="stage-title">Line up 5 confirms, by EOD</div></div>
+    </div>
+    <div class="big-quote" style="border-color:#34D399;">Apply what you&rsquo;ve learned.</div>
+    <div class="notes" hidden>
+      <p>Define your beachhead: name the one narrow combination of problem, use case, and customer you're solving for, and name your 5 easiest realistic first customers, not your most prestigious ones.</p>
+      <p>Answer the three questions, in writing: why pay for this category at all, why pay you specifically, and what's the actual unit of value. Don't aim for a polished answer, aim for the honest current one, and notice where it gets shaky.</p>
+      <p>Build your operating system with real numbers: define your acquisition path end to end, do the actual ACV, CAC, and close-rate math, and commit to exactly two channels, one fast-burning and one slow-burning.</p>
+      <p>Line up 5 real interactions by end of day: calls, emails, DMs, to actual customers or prospects. The goal is 5 confirmed conversations on the calendar for next week, not a pitch sent into the void. This is where everything from the first three tasks gets pressure-tested against a real person.</p>
+      <p>Apply what you've learned. That's the whole talk, compressed into an afternoon.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Notes panel -->
+<div class="notes-panel" id="notesPanel">
+  <div class="notes-label">Speaker Notes</div>
+  <div id="notesContent"></div>
+</div>
+
+<div class="section-label" id="sectionLabel"></div>
+<div class="notes-toggle">Press N for speaker notes &nbsp;&middot;&nbsp; &larr; &rarr; to navigate</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev">&larr;</button>
+  <span class="slide-counter" id="counter">1 / 26</span>
+  <button class="nav-btn" id="next">&rarr;</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const notesPanel = document.getElementById('notesPanel');
+  const notesContent = document.getElementById('notesContent');
+  const sectionLabel = document.getElementById('sectionLabel');
+  let current = 0;
+  let notesOpen = false;
+
+  function renderNotes() {
+    const notesEl = slides[current].querySelector('.notes');
+    notesContent.innerHTML = notesEl ? notesEl.innerHTML : '<p style="color:#444;">No notes for this slide.</p>';
+  }
+
+  function show(n) {
+    slides[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    document.getElementById('counter').textContent = `${current + 1} / ${slides.length}`;
+    sectionLabel.textContent = slides[current].dataset.label || '';
+    renderNotes();
+  }
+
+  document.getElementById('next').addEventListener('click', () => show(current + 1));
+  document.getElementById('prev').addEventListener('click', () => show(current - 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') show(current + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') show(current - 1);
+    if (e.key === 'n' || e.key === 'N') {
+      notesOpen = !notesOpen;
+      notesPanel.classList.toggle('open', notesOpen);
+    }
+  });
+
+  sectionLabel.textContent = slides[0].dataset.label || '';
+  renderNotes();
+</script>
+
+</body>
+</html>
